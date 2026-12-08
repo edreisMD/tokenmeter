@@ -1,0 +1,152 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-08",
+  "currency": "USD",
+  "unit": "per_1m_tokens",
+  "operator": "General Plasticity",
+  "models": [
+    {
+      "id": "gpt-6.2-astra",
+      "name": "GPT-6.2 Astra",
+      "provider": "OpenAI",
+      "tier": "Flagship",
+      "input": 8.00,
+      "cached_input": 0.40,
+      "output": 40.00,
+      "context_k": 1050,
+      "notes": "Flagship reasoning & complex coding; 1.05M context window"
+    },
+    {
+      "id": "gpt-6.2-sol",
+      "name": "GPT-6.2 Sol",
+      "provider": "OpenAI",
+      "tier": "Balanced",
+      "input": 2.00,
+      "cached_input": 0.10,
+      "output": 10.00,
+      "context_k": 1000,
+      "notes": "Everyday coding, writing & agent workflows"
+    },
+    {
+      "id": "gpt-6-luna",
+      "name": "GPT-6 Luna",
+      "provider": "OpenAI",
+      "tier": "Fast",
+      "input": 0.10,
+      "cached_input": 0.01,
+      "output": 0.50,
+      "context_k": 400,
+      "notes": "High-throughput low-latency workloads"
+    },
+    {
+      "id": "gpt-5-nano",
+      "name": "GPT-5 Nano",
+      "provider": "OpenAI",
+      "tier": "Ultra-Low Cost",
+      "input": 0.05,
+      "cached_input": 0.005,
+      "output": 0.40,
+      "context_k": 400,
+      "notes": "Classification, routing & high-volume extraction"
+    },
+    {
+      "id": "claude-fable-5.2",
+      "name": "Claude Fable 5.2",
+      "provider": "Anthropic",
+      "tier": "Flagship",
+      "input": 8.00,
+      "cached_input": 0.80,
+      "output": 40.00,
+      "context_k": 500,
+      "notes": "Frontier creative & deep reasoning tier"
+    },
+    {
+      "id": "claude-opus-5.5",
+      "name": "Claude Opus 5.5",
+      "provider": "Anthropic",
+      "tier": "Flagship",
+      "input": 4.00,
+      "cached_input": 0.20,
+      "output": 20.00,
+      "context_k": 500,
+      "notes": "Top-tier software engineering & multi-step agents"
+    },
+    {
+      "id": "claude-sonnet-5.5",
+      "name": "Claude Sonnet 5.5",
+      "provider": "Anthropic",
+      "tier": "Balanced",
+      "input": 2.00,
+      "cached_input": 0.10,
+      "output": 10.00,
+      "context_k": 500,
+      "notes": "Best price-performance Claude for production coding"
+    },
+    {
+      "id": "claude-haiku-5.5",
+      "name": "Claude Haiku 5.5",
+      "provider": "Anthropic",
+      "tier": "Fast",
+      "input": 0.10,
+      "cached_input": 0.01,
+      "output": 0.50,
+      "context_k": 200,
+      "notes": "Fastest Claude tier (<=100K prompt rate)"
+    },
+    {
+      "id": "gemini-4-carbon",
+      "name": "Gemini 4 Carbon",
+      "provider": "Google",
+      "tier": "Flagship",
+      "input": 4.00,
+      "cached_input": 0.40,
+      "output": 20.00,
+      "context_k": 2000,
+      "notes": "Flagship reasoning with massive 2M context"
+    },
+    {
+      "id": "gemini-3.8-flash",
+      "name": "Gemini 3.8 Flash",
+      "provider": "Google",
+      "tier": "Balanced",
+      "input": 0.75,
+      "cached_input": 0.075,
+      "output": 3.75,
+      "context_k": 1000,
+      "notes": "Fast multimodal & agentic workflows"
+    },
+    {
+      "id": "gemini-2.5-pro",
+      "name": "Gemini 2.5 Pro",
+      "provider": "Google",
+      "tier": "Balanced",
+      "input": 1.25,
+      "cached_input": 0.125,
+      "output": 10.00,
+      "context_k": 1000,
+      "notes": "Long-context 1M production workhorse"
+    },
+    {
+      "id": "grok-4.7",
+      "name": "Grok 4.7",
+      "provider": "xAI",
+      "tier": "Balanced",
+      "input": 2.00,
+      "cached_input": 0.50,
+      "output": 6.00,
+      "context_k": 500,
+      "notes": "Standard <=200K context rate; 500K max context"
+    },
+    {
+      "id": "deepseek-v4.1-flash",
+      "name": "DeepSeek V4.1 Flash",
+      "provider": "DeepSeek",
+      "tier": "Ultra-Low Cost",
+      "input": 0.15,
+      "cached_input": 0.02,
+      "output": 0.60,
+      "context_k": 256,
+      "notes": "Standard rate; off-peak discounts available"
+    }
+  ]
+}

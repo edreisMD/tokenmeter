@@ -1,0 +1,9 @@
+# TokenMeter
+
+> Live AI & LLM API pricing tracker, workload cost calculator, and open JSON pricing feed. Operated by General Plasticity.
+
+## Key Resources
+- Interactive Calculator & Comparison Table: https://edreismd.github.io/tokenmeter/
+- Structured JSON Pricing Feed: https://edreismd.github.io/tokenmeter/data/models.json
+- Terms of Service: https://edreismd.github.io/tokenmeter/terms.html
+- Privacy Policy: https://edreismd.github.io/tokenmeter/privacy.html

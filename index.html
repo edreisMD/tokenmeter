@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TokenMeter — Live AI &amp; LLM API Pricing Tracker &amp; Cost Calculator</title>
+  <meta name="description" content="Compare real-time LLM API token pricing across OpenAI GPT-6.2, Anthropic Claude 5.5, Google Gemini 4, xAI Grok 4.7, and DeepSeek. Calculate monthly and daily AI costs with prompt caching." />
+  <meta property="og:title" content="TokenMeter — Live LLM API Pricing &amp; Cost Calculator" />
+  <meta property="og:description" content="Calculate real monthly and daily AI API costs across OpenAI, Anthropic, Google, xAI, and DeepSeek with prompt caching and an open JSON feed." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #121722;
+      --surface-2: #192030;
+      --border: #263147;
+      --text: #e8eef9;
+      --muted: #93a3bd;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --radius: 12px;
+      --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: radial-gradient(circle at top right, #131c31 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap; padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.2rem; letter-spacing: -0.02em; }
+    .logo-dot {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: 0.85rem; color: #08101c; font-weight: 800;
+    }
+    nav { display: flex; gap: 18px; align-items: center; font-size: 0.92rem; color: var(--muted); }
+    nav a { color: var(--muted); }
+    nav a:hover { color: var(--text); text-decoration: none; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem;
+      background: rgba(56, 189, 248, 0.12); color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    .hero { padding: 36px 0 28px; }
+    .hero h1 {
+      margin: 12px 0 10px; font-size: clamp(1.9rem, 3.6vw, 2.85rem);
+      line-height: 1.15; letter-spacing: -0.03em; max-width: 780px;
+    }
+    .hero p { margin: 0; color: var(--muted); max-width: 680px; font-size: 1.05rem; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 22px; margin-bottom: 22px;
+    }
+    .card h2 { margin: 0 0 6px; font-size: 1.15rem; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin: 0 0 18px; }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .preset-btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 12px; font-size: 0.84rem; cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .preset-btn:hover, .preset-btn.active {
+      border-color: var(--accent); background: rgba(56, 189, 248, 0.12);
+    }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+    input[type="number"], input[type="text"], select {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; font-family: var(--mono); font-size: 0.92rem;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .summary-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border);
+    }
+    .stat { background: var(--surface-2); border-radius: 10px; padding: 14px; }
+    .stat .k { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat .v { font-family: var(--mono); font-size: 1.35rem; font-weight: 700; margin-top: 4px; color: var(--green); }
+    .stat .v.neutral { color: var(--text); }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      justify-content: space-between; margin-bottom: 14px;
+    }
+    .toolbar-left { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .toolbar input[type="text"] { width: 220px; font-family: var(--font); }
+    .toolbar select { width: 170px; font-family: var(--font); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 0.9rem;
+      cursor: pointer; border: 1px solid transparent; transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.92; text-decoration: none; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #08101c; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    td.num, th.num { text-align: right; font-family: var(--mono); }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 6px;
+      font-size: 0.74rem; font-weight: 600; background: var(--surface-2); color: var(--muted);
+    }
+    .badge.Flagship { color: #c084fc; background: rgba(192, 132, 252, 0.12); }
+    .badge.Balanced { color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+    .badge.Fast { color: var(--green); background: rgba(52, 211, 153, 0.12); }
+    .badge.Ultra-Low { color: var(--amber); background: rgba(251, 191, 36, 0.12); }
+    .pro-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; align-items: stretch; }
+    .pro-box {
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.08), rgba(129, 140, 248, 0.05));
+      border: 1px solid rgba(56, 189, 248, 0.35); border-radius: var(--radius); padding: 22px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .price-tag { font-family: var(--mono); font-size: 2rem; font-weight: 800; margin: 8px 0; }
+    .price-tag span { font-size: 0.95rem; font-weight: 400; color: var(--muted); }
+    ul.clean { padding-left: 18px; margin: 12px 0 20px; color: var(--muted); font-size: 0.92rem; }
+    ul.clean li { margin-bottom: 6px; }
+    pre {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 0.84rem; color: #cbd5e1;
+    }
+    footer {
+      margin-top: 44px; padding-top: 22px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+      font-size: 0.84rem; color: var(--muted);
+    }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--surface-2);
+      border: 1px solid var(--accent); color: var(--text); padding: 12px 16px;
+      border-radius: 10px; font-size: 0.88rem; display: none; z-index: 99;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <span class="logo-dot">TM</span>
+        <span>TokenMeter</span>
+      </div>
+      <nav>
+        <a href="#calculator">Calculator</a>
+        <a href="#table">All Models</a>
+        <a href="#api">JSON Feed</a>
+        <a href="#pro" class="pill">Pro — $4/mo</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <span class="pill" id="updated-pill">Verified Pricing · Dec 2026</span>
+      <h1>Know your exact LLM API bill before you ship.</h1>
+      <p>
+        Live per-million-token pricing across OpenAI, Anthropic, Google Gemini, xAI, and DeepSeek.
+        Model real workloads with prompt caching, compare monthly &amp; daily burn, or consume our open JSON feed.
+      </p>
+    </section>
+
+    <section class="card" id="calculator">
+      <h2>Workload Cost Estimator</h2>
+      <p class="sub">Pick a preset or enter your own request shape. Costs update live across every model below.</p>
+      <div class="presets" id="presets">
+        <button class="preset-btn active" data-in="1500" data-out="400" data-req="5000" data-cache="40">Support Chatbot</button>
+        <button class="preset-btn" data-in="8000" data-out="600" data-req="2000" data-cache="60">RAG Pipeline</button>
+        <button class="preset-btn" data-in="35000" data-out="3500" data-req="500" data-cache="75">Coding Agent Loop</button>
+        <button class="preset-btn" data-in="4000" data-out="250" data-req="25000" data-cache="15">Batch Extraction</button>
+      </div>
+      <div class="grid-4">
+        <div>
+          <label for="inTokens">Avg Input Tokens / Request</label>
+          <input type="number" id="inTokens" value="1500" min="0" step="100" />
+        </div>
+        <div>
+          <label for="outTokens">Avg Output Tokens / Request</label>
+          <input type="number" id="outTokens" value="400" min="0" step="50" />
+        </div>
+        <div>
+          <label for="reqPerDay">Requests / Day</label>
+          <input type="number" id="reqPerDay" value="5000" min="1" step="100" />
+        </div>
+        <div>
+          <label for="cachePct">Prompt Cache Hit Rate: <strong id="cacheLabel">40%</strong></label>
+          <input type="range" id="cachePct" min="0" max="95" value="40" />
+        </div>
+      </div>
+
+      <div class="summary-strip">
+        <div class="stat">
+          <div class="k">Monthly Token Volume</div>
+          <div class="v neutral" id="statVolume">—</div>
+        </div>
+        <div class="stat">
+          <div class="k">Cheapest Model (Est. / Mo)</div>
+          <div class="v" id="statCheapest">—</div>
+        </div>
+        <div class="stat">
+          <div class="k">Balanced Tier (Est. / Mo)</div>
+          <div class="v neutral" id="statBalanced">—</div>
+        </div>
+        <div class="stat">
+          <div class="k">Flagship Tier (Est. / Mo)</div>
+          <div class="v neutral" id="statFlagship">—</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="table">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input type="text" id="searchInput" placeholder="Search model or provider..." />
+          <select id="providerFilter">
+            <option value="all">All Providers</option>
+          </select>
+          <select id="sortBy">
+            <option value="monthly_asc">Sort: Lowest Monthly Cost</option>
+            <option value="monthly_desc">Sort: Highest Monthly Cost</option>
+            <option value="input_asc">Sort: Lowest Input $/1M</option>
+            <option value="output_asc">Sort: Lowest Output $/1M</option>
+            <option value="context_desc">Sort: Largest Context</option>
+          </select>
+        </div>
+        <button class="btn btn-secondary" id="exportCsvBtn">Export CSV Snapshot</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Provider</th>
+              <th>Tier</th>
+              <th class="num">Input / 1M</th>
+              <th class="num">Cached / 1M</th>
+              <th class="num">Output / 1M</th>
+              <th class="num">Context</th>
+              <th class="num">Est. / Day</th>
+              <th class="num">Est. / Month</th>
+            </tr>
+          </thead>
+          <tbody id="modelRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="pro">
+      <h2>TokenMeter Pro</h2>
+      <p class="sub">Built for engineering leads and AI teams tracking API spend across providers.</p>
+      <div class="pro-grid">
+        <div class="pro-box">
+          <div>
+            <span class="pill">Monthly</span>
+            <div class="price-tag">$4 <span>/ month</span></div>
+            <ul class="clean">
+              <li>Daily automated provider price-change alerts (email &amp; webhook)</li>
+              <li>Full multi-scenario CSV &amp; budget report exports</li>
+              <li>CI/CD cost-regression check config for GitHub Actions</li>
+              <li>Cancel anytime in 1 click · 14-day refund guarantee</li>
+            </ul>
+          </div>
+          <a href="#pro" class="btn btn-primary" id="checkoutMonthlyBtn">Start Pro Monthly ($4/mo)</a>
+        </div>
+        <div class="pro-box">
+          <div>
+            <span class="pill">Annual · Save 39%</span>
+            <div class="price-tag">$29 <span>/ year</span></div>
+            <ul class="clean">
+              <li>Everything in Pro Monthly for 12 months</li>
+              <li>Priority model addition requests within 24 hours</li>
+              <li>Historical quarterly pricing archive snapshots</li>
+              <li>Billed securely by Stripe (General Plasticity)</li>
+            </ul>
+          </div>
+          <a href="#pro" class="btn btn-secondary" id="checkoutYearlyBtn">Start Pro Annual ($29/yr)</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="api">
+      <h2>Open JSON Pricing Feed</h2>
+      <p class="sub">Pull the latest structured pricing dataset directly into your scripts, CI checks, or internal dashboards.</p>
+      <pre><code>curl -s https://edreismd.github.io/tokenmeter/data/models.json | jq '.models[] | {id, input, output}'</code></pre>
+    </section>
+
+    <footer>
+      <div>&copy; 2026 TokenMeter. A <strong>General Plasticity</strong> product.</div>
+      <div>
+        <a href="terms.html">Terms</a> &middot;
+        <a href="privacy.html">Privacy</a> &middot;
+        <a href="https://github.com/edreisMD/tokenmeter" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="config.js"></script>
+  <script>
+    let MODELS = [];
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 3200);
+    }
+
+    function fmtMoney(n) {
+      if (n < 0.01 && n > 0) return "$" + n.toFixed(4);
+      if (n < 10) return "$" + n.toFixed(2);
+      return "$" + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function calcCosts(m) {
+      const inTok = Math.max(0, Number($("inTokens").value) || 0);
+      const outTok = Math.max(0, Number($("outTokens").value) || 0);
+      const reqDay = Math.max(0, Number($("reqPerDay").value) || 0);
+      const cacheRate = Math.min(0.95, Math.max(0, (Number($("cachePct").value) || 0) / 100));
+
+      const dailyInM = (inTok * reqDay) / 1e6;
+      const dailyOutM = (outTok * reqDay) / 1e6;
+      const dailyCost =
+        dailyInM * (1 - cacheRate) * m.input +
+        dailyInM * cacheRate * m.cached_input +
+        dailyOutM * m.output;
+      return { dailyCost, monthlyCost: dailyCost * 30 };
+    }
+
+    function render() {
+      const q = $("searchInput").value.trim().toLowerCase();
+      const prov = $("providerFilter").value;
+      const sortBy = $("sortBy").value;
+      $("cacheLabel").textContent = $("cachePct").value + "%";
+
+      const inTok = Number($("inTokens").value) || 0;
+      const outTok = Number($("outTokens").value) || 0;
+      const reqDay = Number($("reqPerDay").value) || 0;
+      const monthlyM = ((inTok + outTok) * reqDay * 30) / 1e6;
+      $("statVolume").textContent = monthlyM.toLocaleString(undefined, { maximumFractionDigits: 1 }) + "M tok";
+
+      const enriched = MODELS.map((m) => ({ ...m, ...calcCosts(m) }));
+
+      if (enriched.length) {
+        const byCost = [...enriched].sort((a, b) => a.monthlyCost - b.monthlyCost);
+        $("statCheapest").textContent = `${fmtMoney(byCost[0].monthlyCost)} (${byCost[0].name})`;
+        const bal = byCost.find((m) => m.tier === "Balanced");
+        const flag = byCost.find((m) => m.tier === "Flagship");
+        $("statBalanced").textContent = bal ? `${fmtMoney(bal.monthlyCost)} (${bal.name})` : "—";
+        $("statFlagship").textContent = flag ? `${fmtMoney(flag.monthlyCost)} (${flag.name})` : "—";
+      }
+
+      let filtered = enriched.filter((m) => {
+        if (prov !== "all" && m.provider !== prov) return false;
+        if (q && !(m.name.toLowerCase().includes(q) || m.provider.toLowerCase().includes(q) || m.id.toLowerCase().includes(q))) {
+          return false;
+        }
+        return true;
+      });
+
+      const sorters = {
+        monthly_asc: (a, b) => a.monthlyCost - b.monthlyCost,
+        monthly_desc: (a, b) => b.monthlyCost - a.monthlyCost,
+        input_asc: (a, b) => a.input - b.input,
+        output_asc: (a, b) => a.output - b.output,
+        context_desc: (a, b) => b.context_k - a.context_k,
+      };
+      filtered.sort(sorters[sortBy] || sorters.monthly_asc);
+
+      $("modelRows").innerHTML = filtered
+        .map((m) => {
+          const badgeCls = m.tier.split(" ")[0];
+          return `
+            <tr>
+              <td><strong>${m.name}</strong><div style="font-size:0.78rem;color:var(--muted)">${m.notes}</div></td>
+              <td>${m.provider}</td>
+              <td><span class="badge ${badgeCls}">${m.tier}</span></td>
+              <td class="num">$${m.input.toFixed(2)}</td>
+              <td class="num">$${m.cached_input.toFixed(3)}</td>
+              <td class="num">$${m.output.toFixed(2)}</td>
+              <td class="num">${m.context_k >= 1000 ? (m.context_k / 1000).toFixed(1) + "M" : m.context_k + "K"}</td>
+              <td class="num">${fmtMoney(m.dailyCost)}</td>
+              <td class="num" style="color:var(--green);font-weight:700">${fmtMoney(m.monthlyCost)}</td>
+            </tr>`;
+        })
+        .join("");
+    }
+
+    function wireCheckout() {
+      const cfg = window.TOKENMETER_CONFIG || {};
+      const mBtn = $("checkoutMonthlyBtn");
+      const yBtn = $("checkoutYearlyBtn");
+      if (cfg.monthlyCheckoutUrl) {
+        mBtn.href = cfg.monthlyCheckoutUrl;
+        mBtn.target = "_blank";
+        mBtn.rel = "noopener";
+      } else {
+        mBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          showToast("Stripe checkout is being finalized under General Plasticity — check back shortly!");
+        });
+      }
+      if (cfg.yearlyCheckoutUrl) {
+        yBtn.href = cfg.yearlyCheckoutUrl;
+        yBtn.target = "_blank";
+        yBtn.rel = "noopener";
+      } else {
+        yBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          showToast("Stripe checkout is being finalized under General Plasticity — check back shortly!");
+        });
+      }
+    }
+
+    $("exportCsvBtn").addEventListener("click", () => {
+      const rows = [["Model", "Provider", "Tier", "Input_per_1M", "Cached_per_1M", "Output_per_1M", "Est_Daily_USD", "Est_Monthly_USD"]];
+      MODELS.forEach((m) => {
+        const c = calcCosts(m);
+        rows.push([m.name, m.provider, m.tier, m.input, m.cached_input, m.output, c.dailyCost.toFixed(4), c.monthlyCost.toFixed(2)]);
+      });
+      const csv = rows.map((r) => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "tokenmeter-cost-estimate.csv";
+      a.click();
+      showToast("Downloaded tokenmeter-cost-estimate.csv");
+    });
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        $("inTokens").value = btn.dataset.in;
+        $("outTokens").value = btn.dataset.out;
+        $("reqPerDay").value = btn.dataset.req;
+        $("cachePct").value = btn.dataset.cache;
+        render();
+      });
+    });
+
+    ["inTokens", "outTokens", "reqPerDay", "cachePct", "searchInput", "providerFilter", "sortBy"].forEach((id) => {
+      $(id).addEventListener("input", render);
+      $(id).addEventListener("change", render);
+    });
+
+    fetch("data/models.json")
+      .then((r) => r.json())
+      .then((data) => {
+        MODELS = data.models || [];
+        $("updated-pill").textContent = `Verified Pricing · ${data.updated_at}`;
+        const providers = [...new Set(MODELS.map((m) => m.provider))].sort();
+        const sel = $("providerFilter");
+        providers.forEach((p) => {
+          const opt = document.createElement("option");
+          opt.value = p;
+          opt.textContent = p;
+          sel.appendChild(opt);
+        });
+        render();
+      });
+
+    wireCheckout();
+  </script>
+</body>
+</html>
